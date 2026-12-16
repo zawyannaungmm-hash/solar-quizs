@@ -1,5 +1,5 @@
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-import { getDatabase, ref, set, push, onValue, update, remove, get } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+import { initializeApp } from "https://jsdelivr.net";
+import { getDatabase, ref, set, push, onValue, update, remove, get } from "https://jsdelivr.net";
 
 const firebaseConfig = {
   apiKey: "AIzaSyAAZWK5ySk5Tq8zN3iPzmmb9aXewRl47Es",
