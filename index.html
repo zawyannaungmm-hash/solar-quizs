@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Solar Fire Safety Live Quiz</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+</head>
+<body>
+
+<div class="container">
+    <!-- ROLE SELECTION (Initial Screen) -->
+    <div id="role-screen" class="card">
+        <h1>☀️ Solar မီးဘေးလုံခြုံရေး သင်တန်း Quiz</h1>
+        <p>ကျေးဇူးပြု၍ သင်အသုံးပြုမည့် ပုံစံကို ရွေးချယ်ပါ</p>
+        <button class="btn btn-primary" onclick="initHost()">🖥️ Projector (သင်တန်းဆရာ)</button>
+        <button class="btn btn-success" onclick="initPlayer()">📱 သင်တန်းသား (ဖြေဆိုသူ)</button>
+    </div>
+
+    <!-- ================= HOST (PROJECTOR) VIEW ================= -->
+    <div id="host-screen" class="hidden">
+        <!-- 1. Host Lobby -->
+        <div id="host-lobby" class="card">
+            <h2>📱 QR Code ကို Scan ဖတ်ပြီး သင်တန်းသားများ ဝင်ရောက်ပါ</h2>
+            <div id="qrcode"></div>
+            <p id="join-url" style="color: #bdc3c7; word-break: break-all;"></p>
+            
+            <div class="stats-bar">
+                <div>ဝင်ရောက်ပြီးသူ: <span id="joined-count" class="badge">0</span> / 50 ဦး</div>
+            </div>
+            
+            <div id="player-list" class="player-list"></div>
+            <br>
+            <button class="btn btn-success" onclick="startQuiz()">▶️ မေးခွန်းများ စတင်မည် (၁၀ ခု)</button>
+            <button class="btn btn-warning" onclick="resetSystem()" style="font-size: 0.9rem; padding: 10px 15px;">🔄 စနစ်အသစ်ပြန်စရန် (Reset)</button>
+        </div>
+
+        <!-- 2. Host Question Screen -->
+        <div id="host-question-box" class="card hidden">
+            <div class="stats-bar">
+                <div>မေးခွန်း: <span id="q-number" class="badge">1 / 10</span></div>
+                <div>ဖြေဆိုပြီးသူ: <span id="answered-count" class="badge">0</span> / <span id="total-players-q">0</span> ဦး</div>
+            </div>
+            <div class="timer-circle" id="host-timer">10</div>
+            <div class="question-text" id="host-q-text">မေးခွန်း...</div>
+            <div class="options-grid" id="host-options"></div>
+            <br>
+            <button id="next-q-btn" class="btn btn-warning hidden" onclick="nextQuestion()">⏭️ နောက်မေးခွန်းသို့</button>
+        </div>
+
+        <!-- 3. Host Leaderboard -->
+        <div id="host-leaderboard" class="card hidden">
+            <h1>🏆 အမှတ်အများဆုံးနှင့် အမြန်ဆုံး ဖြေဆိုနိုင်သူများ</h1>
+            <table>
+                <thead>
+                    <tr>
+                        <th>အဆင့်</th>
+                        <th>အမည်</th>
+                        <th>အမှန် (၁၀ မှတ်)</th>
+                        <th>ကြာချိန် (စက္ကန့်)</th>
+                    </tr>
+                </thead>
+                <tbody id="leaderboard-body"></tbody>
+            </table>
+            <br>
+            <button class="btn btn-primary" onclick="resetSystem()">🔄 နောက်တစ်ကြိမ် ပြန်လည်စတင်ရန်</button>
+        </div>
+    </div>
+
+    <!-- ================= PLAYER (TRAINEE) VIEW ================= -->
+    <div id="player-screen" class="hidden">
+        <!-- 1. Join Form -->
+        <div id="player-join" class="card">
+            <h2>သင်တန်းသား အမည်ထည့်သွင်းပါ</h2>
+            <input type="text" id="player-name" placeholder="သင့်အမည် ရိုက်ထည့်ပါ..." maxlength="25">
+            <br>
+            <button class="btn btn-success" onclick="joinGame()">ဝင်ရောက်မည်</button>
+        </div>
+
+        <!-- 2. Waiting Room -->
+        <div id="player-wait" class="card hidden">
+            <h2 id="welcome-msg">ကြိုဆိုပါတယ်!</h2>
+            <p>Projector ပေါ်တွင် မေးခွန်းစတင်မည့်အချိန်ကို ခေတ္တစောင့်ဆိုင်းပေးပါ...</p>
+            <div style="font-size: 3rem;">⏳</div>
+        </div>
+
+        <!-- 3. Player Answer Pad -->
+        <div id="player-quiz" class="card hidden">
+            <div class="stats-bar" style="font-size: 1.1rem;">
+                <div>မေးခွန်း <span id="p-q-num">1</span>/10</div>
+                <div>အချိန်: <span id="p-timer" style="color: #ff6b6b; font-weight: bold;">10</span>s</div>
+            </div>
+            <p id="p-q-text" style="font-size: 1.2rem; font-weight: bold;"></p>
+            <div class="options-grid" id="p-options"></div>
+            <p id="p-status" style="margin-top: 15px; color: var(--secondary); font-weight: bold;"></p>
+        </div>
+
+        <!-- 4. Player Final Result -->
+        <div id="player-end" class="card hidden">
+            <h2>🎉 ဖြေဆိုမှု ပြီးဆုံးပါပြီ!</h2>
+            <p id="p-final-score" style="font-size: 1.4rem;"></p>
+            <p>Projector မျက်နှာပြင်ပေါ်တွင် အဆင့်သတ်မှတ်ချက်ကို ကြည့်ရှုပါ။</p>
+        </div>
+    </div>
+</div>
+
+<script type="module" src="script.js"></script>
+</body>
+</html>
